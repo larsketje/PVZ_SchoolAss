@@ -4,14 +4,53 @@
 
 #pragma region gameInformation
 
+std::string g_WindowTitle{ "DAE11E Milan ... ,DAE12E Livyns Lars - 2DGridGame" };
+float g_WindowWidth{ 850.f };
+float g_WindowHeight{ 491.f };
+
 #pragma endregion gameInformation
 
 #pragma region myStructs
-
+struct Sprite
+{
+    utils::Texture texture;
+    int frames;
+    int cols;
+    float frameTime;
+    int currentFrame;
+    float accumulatedTime;
+};
+struct Projectile {
+    Sprite sprite;
+    int dmg;
+};
+struct Plant {
+    Sprite sprite;
+    Projectile projectile;
+    Point2f topLeft;
+    int health;
+    int sunProductivity;
+};
+struct Zombie {
+    Sprite sprite;
+    int health;
+    int dmg;
+    int speed;
+};
+struct Tile {
+    Rectf rect;
+    Plant plant;
+    Zombie zombie;
+};
 #pragma endregion
 
 #pragma region myVariables
+utils::Texture g_Background{};
 
+const int g_MaxRows{ 5 };
+const int g_MaxCols{ 9 };
+Tile g_ArrTile[g_MaxRows * g_MaxCols]{};
+const float g_ArrTileWidth[g_MaxCols]{ 70.f, 60.f, 70.f, 65.f, 75.f, 60.f, 65.f, 70.f, 65.f };
 #pragma endregion
 
 #pragma region gameFunctions
@@ -30,5 +69,12 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e);
 #pragma endregion inputHandling
 
 #pragma region myFunctionDeclarations
+void InitializeTextures();
+void DeleteTextures();
+void LoopOverArray(int arr[], int maxRow, int maxCol);
 
+void DrawBackground();
+
+void InitializeGrid();
+void DrawGrid();
 #pragma endregion

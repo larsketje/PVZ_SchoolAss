@@ -1,4 +1,5 @@
 #include "game.h"
+#include <iostream>
 
 using namespace utils;
 
@@ -7,12 +8,15 @@ using namespace utils;
 // Load textures and initialize other resources here.
 void Start()
 {
+	InitializeTextures();
+	InitializeGrid();
 }
 
 // Draw your game objects here.
 void Draw()
 {
-	ClearBackground(0.f,0.f,0.f); // Clear the background with a default color
+	DrawBackground();
+	DrawGrid();
 }
 
 // Handle gameplay, movement and collisions here.
@@ -24,6 +28,7 @@ void Update(float elapsedSec)
 // Delete textures and free other resources here.
 void End()
 {
+	DeleteTextures();
 }
 
 #pragma endregion gameFunctions
@@ -56,9 +61,65 @@ void OnMouseDownEvent(const SDL_MouseButtonEvent& e)
 void OnMouseUpEvent(const SDL_MouseButtonEvent& e)
 {
 }
-
 #pragma endregion inputHandling
 
 #pragma region myFunctionDefinitions
+void InitializeTextures()
+{
+	std::string backgroundFilePath{ "./PVZ_background.png" };
+	bool hasLoadedBackgroundTexture{ TextureFromFile(backgroundFilePath, g_Background) };
+	if (!hasLoadedBackgroundTexture) {
+		std::cout << "Error loading texture: " << hasLoadedBackgroundTexture << "\n";
+	}
+	std::cout << g_Background.width / 2 << "|" << g_Background.height / 2;
+}
+void DeleteTextures()
+{
+	DeleteTexture(g_Background);
+}
 
+void DrawBackground()
+{
+	const float topDst{ 0.f };
+	const float leftDst{ 0.f };
+	const Rectf dstRect{
+		leftDst,
+		topDst,
+		g_Background.width / 2,
+		g_Background.height / 2
+	};
+	DrawTexture(g_Background, dstRect);
+}
+
+void InitializeGrid()
+{
+	const float offsetX{ 210.f };
+	const float offsetY{ 60.f };
+	const float gridHeight{ 410.f };                       
+	const float rectHeight{ gridHeight / g_MaxRows }; 
+
+	for (int row{}; row < g_MaxRows; ++row)
+	{
+		const float top{ offsetY + rectHeight * row };
+		float left{ offsetX };
+		for (int col{}; col < g_MaxCols; ++col)
+		{
+			const float width{ g_ArrTileWidth[col] };
+			g_ArrTile[g_MaxCols * row + col].rect = Rectf{ left, top, width, rectHeight };
+			left += width;
+		}
+	}
+}
+void DrawGrid()
+{
+	const float rectSize{ 100.f };
+	for (int row{}; row < g_MaxRows; ++row) {
+		const float top{ rectSize * row };
+		for (int col{}; col < g_MaxCols; ++col) {
+			const float left{ rectSize * col };
+			const int idx{ row * g_MaxCols + col };
+			DrawRect(g_ArrTile[idx].rect);
+		}
+	}
+}
 #pragma endregion
