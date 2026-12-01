@@ -4,7 +4,7 @@
 
 #pragma region gameInformation
 
-std::string g_WindowTitle{ "DAE11E Milan ... ,DAE12E Livyns Lars - 2DGridGame" };
+std::string g_WindowTitle{ "DAE11E Milan van Dommelen ,DAE12E Livyns Lars - 2DGridGame" };
 float g_WindowWidth{ 850.f };
 float g_WindowHeight{ 491.f };
 
@@ -46,6 +46,11 @@ struct Tile {
 
 #pragma region myVariables
 utils::Texture g_Background{};
+Sprite g_HotBar;
+Sprite g_PeaShooter;
+Sprite g_Sunflower;
+Sprite g_Wallnut;
+Sprite g_Zombie;
 
 const int g_MaxRows{ 5 };
 const int g_MaxCols{ 9 };
@@ -73,8 +78,21 @@ void InitializeTextures();
 void DeleteTextures();
 void LoopOverArray(int arr[], int maxRow, int maxCol);
 
+void InitializePeaShooter();
+void InitializeSunflower();
+void InitializeWallnut();
+
 void DrawBackground();
+void DrawHotBar();
+
 
 void InitializeGrid();
 void DrawGrid();
+
+void DrawPeaShooter();
+void DrawSunflower();
+void DrawWallnut();
+void UpdatePeaShooter(float elapsedSec);
+void UpdateSunflower(float elapsedSec);
+void UpdateWallnut(float elapsedSec);
 #pragma endregion
