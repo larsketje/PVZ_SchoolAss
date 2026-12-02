@@ -10,6 +10,9 @@ void Start()
 {
 	InitializeTextures();
 	InitializeGrid();
+	InitializePeaShooter();
+	InitializeSunflower();
+	InitializeWallnut();
 }
 
 // Draw your game objects here.
@@ -17,12 +20,18 @@ void Draw()
 {
 	DrawBackground();
 	DrawGrid();
+	//DrawPeaShooter();
+	//DrawSunflower();
+	//DrawWallnut();
+	DrawHotBar();
 }
 
 // Handle gameplay, movement and collisions here.
 void Update(float elapsedSec)
 {
-	
+	UpdatePeaShooter(elapsedSec);
+	UpdateSunflower(elapsedSec);
+	UpdateWallnut(elapsedSec);
 }
 
 // Delete textures and free other resources here.
@@ -76,10 +85,70 @@ void InitializeTextures()
 		std::cout << "Error loading texture: " << hasLoadedBackgroundTexture << "\n";
 	}
 	std::cout << g_Background.width / 2 << "|" << g_Background.height / 2;
+
+	std::string hotBarFilePath{ "./HotBarSprite.png" };
+	bool hasLoadedHotBarTexture{ TextureFromFile(hotBarFilePath, g_HotBar.texture) };
+	if (!hasLoadedHotBarTexture) {
+		std::cout << "Error loading texture: " << hasLoadedHotBarTexture << "\n";
+	}
+
+	std::string peaShooterFilePath{ "./PeaShooterSprite.png" };
+	bool hasLoadedPeaShooterTexture{ TextureFromFile(peaShooterFilePath, g_PeaShooter.texture) };
+	if (!hasLoadedPeaShooterTexture) {
+		std::cout << "Error loading texture: " << hasLoadedPeaShooterTexture << "\n";
+	}
+
+	std::string sunflowerFilePath{ "./SunflowerSprite.png" };
+	bool hasLoadedSunflowerTexture{ TextureFromFile(sunflowerFilePath, g_Sunflower.texture) };
+	if (!hasLoadedSunflowerTexture) {
+		std::cout << "Error loading texture: " << hasLoadedSunflowerTexture << "\n";
+	}
+
+	std::string wallnutFilePath{ "./WallnutSprite.png" };
+	bool hasLoadedWallnutTexture{ TextureFromFile(wallnutFilePath, g_Wallnut.texture) };
+	if (!hasLoadedWallnutTexture) {
+		std::cout << "Error loading texture: " << hasLoadedWallnutTexture << "\n";
+	}
+
+	std::string zombieFilePath{ "./ZombieSprite.png" };
+	bool hasLoadedZombieTexture{ TextureFromFile(zombieFilePath, g_Zombie.texture) };
+	if (!hasLoadedZombieTexture) {
+		std::cout << "Error loading texture: " << hasLoadedZombieTexture << "\n";
+	}
 }
 void DeleteTextures()
 {
 	DeleteTexture(g_Background);
+	DeleteTexture(g_HotBar.texture);
+	DeleteTexture(g_PeaShooter.texture);
+	DeleteTexture(g_Sunflower.texture);
+	DeleteTexture(g_Wallnut.texture);
+	DeleteTexture(g_Zombie.texture);
+}
+
+void InitializePeaShooter()
+{
+	g_PeaShooter.frames = 32;
+	g_PeaShooter.cols = 8;
+	g_PeaShooter.accumulatedTime = 0.f;
+	g_PeaShooter.currentFrame = 0;
+	g_PeaShooter.frameTime = 0.1f;
+}
+void InitializeSunflower()
+{
+	g_Sunflower.frames = 27;
+	g_Sunflower.cols = 9;
+	g_Sunflower.accumulatedTime = 0.f;
+	g_Sunflower.currentFrame = 0;
+	g_Sunflower.frameTime = 0.1f;
+}
+void InitializeWallnut()
+{
+	g_Wallnut.frames = 16;
+	g_Wallnut.cols = 4;
+	g_Wallnut.accumulatedTime = 0.f;
+	g_Wallnut.currentFrame = 0;
+	g_Wallnut.frameTime = 0.1f;
 }
 void PrintGameInfo()
 {
@@ -103,6 +172,35 @@ void DrawBackground()
 		g_Background.height / 2
 	};
 	DrawTexture(g_Background, dstRect);
+}
+void DrawHotBar()
+{
+	const float spriteWidth{ 100.f };
+	const float spriteHeight{ 100.f };
+	SetColor(1.f, 0.f, 0.f, 1.f);
+	FillRect(200, 0, 100, 100); // position for sun
+	Point2f peaShooterPos{ 300.f, 0.f };
+	const Rectf srcRectAvailable
+	{
+		0,
+		0,
+		spriteWidth,
+		spriteHeight
+	};
+	const Rectf srcRectUnavailable
+	{
+		spriteWidth,
+		0,
+		spriteWidth,
+		spriteHeight
+	};
+	DrawTexture(g_PeaShooter.texture, peaShooterPos, srcRectUnavailable);
+
+	Point2f sunflowerPos{ 370.f, 0.f };
+	DrawTexture(g_Sunflower.texture, sunflowerPos, srcRectUnavailable);
+
+	Point2f wallnutPos{ 430.f, 0.f };
+	DrawTexture(g_Wallnut.texture, wallnutPos, srcRectUnavailable);
 }
 
 void InitializeGrid()
@@ -133,6 +231,105 @@ void DrawGrid()
 			const float left{ rectSize * col };
 			const int idx{ row * g_MaxCols + col };
 			DrawRect(g_ArrTile[idx].rect);
+		}
+	}
+}
+void DrawPeaShooter()
+{
+	const int nrRows{ g_PeaShooter.frames / g_PeaShooter.cols };
+	const float spriteWidth{ g_PeaShooter.texture.width / g_PeaShooter.cols };
+	const float spriteHeight{ g_PeaShooter.texture.height / nrRows };
+
+	const Rectf srcRect
+	{
+		g_PeaShooter.currentFrame * spriteWidth,
+		spriteHeight,
+		spriteWidth,
+		spriteHeight
+	};
+	Point2f peaShooterPos{ 0,0 };
+	DrawTexture(g_PeaShooter.texture, peaShooterPos, srcRect);
+
+}
+void DrawSunflower()
+{
+	const int nrRows{ g_Sunflower.frames / g_Sunflower.cols };
+	const float spriteWidth{ g_Sunflower.texture.width / g_Sunflower.cols };
+	const float spriteHeight{ g_Sunflower.texture.height / nrRows };
+
+	const Rectf srcRect
+	{
+		g_Sunflower.currentFrame * spriteWidth,
+		spriteHeight,
+		spriteWidth,
+		spriteHeight
+	};
+	Point2f sunflowerPos{ 0,100 };
+	DrawTexture(g_Sunflower.texture, sunflowerPos, srcRect);
+}
+void DrawWallnut()
+{
+	const int nrRows{ g_Wallnut.frames / g_Wallnut.cols };
+	const float spriteWidth{ g_Wallnut.texture.width / g_Wallnut.cols };
+	const float spriteHeight{ g_Wallnut.texture.height / nrRows };
+
+	const Rectf srcRect
+	{
+		g_Wallnut.currentFrame * spriteWidth,
+		spriteHeight,
+		spriteWidth,
+		spriteHeight
+	};
+	Point2f wallnutPos{ 0,200 };
+	DrawTexture(g_Wallnut.texture, wallnutPos, srcRect);
+}
+
+void UpdatePeaShooter(float elapsedSec)
+{
+	g_PeaShooter.accumulatedTime += elapsedSec;
+	if (g_PeaShooter.accumulatedTime > g_PeaShooter.frameTime)
+	{
+		if (g_PeaShooter.currentFrame <= g_PeaShooter.frames)
+		{
+			++g_PeaShooter.currentFrame;
+			g_PeaShooter.accumulatedTime -= g_PeaShooter.frameTime;
+		}
+		else
+		{
+			g_PeaShooter.currentFrame = 0;
+		}
+	}
+
+}
+void UpdateSunflower(float elapsedSec)
+{
+	g_Sunflower.accumulatedTime += elapsedSec;
+	if (g_Sunflower.accumulatedTime > g_Sunflower.frameTime)
+	{
+		if (g_Sunflower.currentFrame <= g_Sunflower.frames)
+		{
+			++g_Sunflower.currentFrame;
+			g_Sunflower.accumulatedTime -= g_Sunflower.frameTime;
+		}
+		else
+		{
+			g_Sunflower.currentFrame = 0;
+		}
+	}
+}
+void UpdateWallnut(float elapsedSec)
+{
+	g_Wallnut.accumulatedTime += elapsedSec;
+	if (g_Wallnut.accumulatedTime > g_Wallnut.frameTime)
+	{
+		if (g_Wallnut.currentFrame <= g_Wallnut.frames)
+		{
+			++g_Wallnut.currentFrame;
+			g_Wallnut.accumulatedTime -= g_Wallnut.frameTime;
+		}
+		else
+		{
+			g_Wallnut.currentFrame = 0;
 		}
 	}
 }
