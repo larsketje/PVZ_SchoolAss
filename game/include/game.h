@@ -49,8 +49,8 @@ utils::Texture g_Background{};
 
 const int g_MaxRows{ 5 };
 const int g_MaxCols{ 9 };
-Tile g_ArrTile[g_MaxRows * g_MaxCols]{};
 const float g_ArrTileWidth[g_MaxCols]{ 70.f, 60.f, 70.f, 65.f, 75.f, 60.f, 65.f, 70.f, 65.f };
+Tile g_ArrTile[g_MaxRows * g_MaxCols]{};
 #pragma endregion
 
 #pragma region gameFunctions
@@ -71,7 +71,7 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e);
 #pragma region myFunctionDeclarations
 void InitializeTextures();
 void DeleteTextures();
-void LoopOverArray(int arr[], int maxRow, int maxCol);
+void PrintGameInfo();
 
 void DrawBackground();
 

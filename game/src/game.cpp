@@ -44,6 +44,10 @@ void OnKeyDownEvent(SDL_Keycode key)
 // Called once when a key is released.
 void OnKeyUpEvent(SDL_Keycode key)
 {
+	if (key == SDLK_i)
+	{
+		PrintGameInfo();
+	}
 }
 
 // Called whenever the mouse moves.
@@ -76,6 +80,16 @@ void InitializeTextures()
 void DeleteTextures()
 {
 	DeleteTexture(g_Background);
+}
+void PrintGameInfo()
+{
+	std::cout
+		<< "\n--------- 2D GridGame - PVZ ---------\n"
+		<< "This is a remake of pvz. A tower defense where you have to defend your home with plants.\n"
+		<< "You can click and drag plants if you have enough suns to purchase them.\n"
+		<< "Don't let the zombies get to your house!"
+		<< "Overview of plants:\n"
+		<< "";
 }
 
 void DrawBackground()
