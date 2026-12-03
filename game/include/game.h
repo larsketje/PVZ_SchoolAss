@@ -46,16 +46,21 @@ struct Tile {
 
 #pragma region myVariables
 utils::Texture g_Background{};
+
 Sprite g_HotBar;
 Sprite g_PeaShooter;
 Sprite g_Sunflower;
 Sprite g_Wallnut;
 Sprite g_Zombie;
 
+const int g_MaxUniquePlants{ 5 };
+Plant g_ArrUniquePlants[g_MaxUniquePlants]{};
+
 const int g_MaxRows{ 5 };
 const int g_MaxCols{ 9 };
 const float g_ArrTileWidth[g_MaxCols]{ 70.f, 60.f, 70.f, 65.f, 75.f, 60.f, 65.f, 70.f, 65.f };
 Tile g_ArrTile[g_MaxRows * g_MaxCols]{};
+Tile g_ArrHotBarTile[g_MaxUniquePlants]{};
 #pragma endregion
 
 #pragma region gameFunctions
@@ -74,24 +79,32 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e);
 #pragma endregion inputHandling
 
 #pragma region myFunctionDeclarations
+//extra functions
 void InitializeTextures();
 void DeleteTextures();
 void PrintGameInfo();
 
+//grid
+void InitializeGrid();
+void DrawGrid();
+
+//background
+void DrawBackground();
+
+//hotbar
+void InitializeHotBarGrid();
+void DrawHotBarGrid();
+void DrawHotBar();
+
+//plant features
 void InitializePeaShooter();
 void InitializeSunflower();
 void InitializeWallnut();
 
-void DrawBackground();
-void DrawHotBar();
-
-
-void InitializeGrid();
-void DrawGrid();
-
 void DrawPeaShooter();
 void DrawSunflower();
 void DrawWallnut();
+
 void UpdatePeaShooter(float elapsedSec);
 void UpdateSunflower(float elapsedSec);
 void UpdateWallnut(float elapsedSec);
